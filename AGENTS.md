@@ -1,43 +1,20 @@
-# Repository Guidelines
+# EIPs With Style
 
-## Project Structure & Module Organization
-- `app/` holds the Next.js App Router routes (including `[proposalType]` dynamic pages and `api/`).
-- `components/`, `contexts/`, `hooks/`, `lib/`, and `utils/` contain shared UI, state, and helper logic.
-- `backend/` contains cached markdown plus `enrichments.json`.
-- `scripts/` contains TypeScript ingestion/enrichment tooling (Convex-backed).
-- `convex/` contains Convex functions and auth config.
-- `database/` stores schema artifacts; `public/` and `assets/` hold static files.
+Next.js 15 application backed by Convex. GitHub proposal content flows through repository ingestion/enrichment scripts into Convex and then the frontend/admin experience.
 
-## Build, Test, and Development Commands
-```bash
-npm run dev          # local Next.js dev server (http://localhost:3000)
-npm run build        # production build
-npm start            # serve the production build
-npx convex dev       # run Convex dev deployment (required for Convex Auth/admin)
+## Commands
 
-npx tsx scripts/ingest_proposals.ts              # update proposals
-npx tsx scripts/ingest_proposals.ts --download   # force full re-download
-npx tsx scripts/enrich_proposals.ts backend/enrichments.json --dry-run
-```
+- `npm run dev`: start local Next.js development.
+- `npm run build`: build production output.
+- `npx convex dev`: run the Convex development deployment used by auth and administration.
+- `npx tsx scripts/ingest_proposals.ts`: ingest current proposals; add `--download` only when a full refresh is intended.
+- Run enrichment with its documented `--dry-run` option before applying data changes.
 
-## Coding Style & Naming Conventions
-- TypeScript + React with 2-space indentation and semicolons; follow existing formatting in nearby files.
-- Component files in `components/` are kebab-case (e.g., `search-command.tsx`); contexts use PascalCase (e.g., `ProposalContext.tsx`).
-- Tailwind CSS is the primary styling approach; use `lib/utils.ts` helpers (e.g., `cn`) for class composition.
+## Invariants
 
-## Testing Guidelines
-- No automated test suite is configured in this repo yet.
-- Verify changes by running `npm run dev` and `npm run build` for a quick smoke test.
-- For ingestion changes, run `npx tsx scripts/ingest_proposals.ts` against a Convex dev deployment.
-
-## Commit & Pull Request Guidelines
-- Commit messages are short, sentence-case, and direct (e.g., "Update dependencies", "Improve search results").
-- PRs should include a clear summary, testing notes (commands run), and screenshots/GIFs for UI changes.
-- Note any schema or data-shape changes and update `database/` artifacts when applicable.
-
-## Configuration & Data Flow
-- Frontend config lives in `.env.local` (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CONVEX_URL`, optional `CONVEX_URL`). Never commit secrets.
-- Convex Auth config (GitHub OAuth + JWT keys) lives in the Convex deployment env via `npx convex env set` or the dashboard.
-- Data flows GitHub → `scripts/ingest_proposals.ts` → Convex → Next.js frontend + admin/enrichment workflow.
-- `/sitemap.xml` is served by `app/sitemap.ts`; do not add static sitemap files in `public/`.
-- GitHub Actions (`.github/workflows/update-proposals.yml`) runs daily ingestion; set `CONVEX_URL` (required) and `GITHUB_TOKEN` (optional) as repo secrets.
+- Routes live under `app/`; shared UI/state/helpers live under `components/`, `contexts/`, `hooks/`, `lib/`, and `utils/`.
+- Convex functions and auth configuration live under `convex/`; ingestion and enrichment behavior lives under `scripts/`.
+- Follow existing TypeScript, React, Tailwind, naming, and formatting patterns near the changed code.
+- No automated test suite is configured. Run a production build and focused development smoke test; dry-run ingestion/enrichment changes against a development deployment.
+- Keep OAuth, JWT, Convex, and GitHub credentials in deployment or local environment configuration, never source control.
+- `app/sitemap.ts` owns `/sitemap.xml`; do not add a competing static sitemap.
