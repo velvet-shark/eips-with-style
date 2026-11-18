@@ -31,9 +31,9 @@ const normalizeProposalType = (value: string) => {
   return trimmed.toLowerCase().endsWith("s") ? trimmed.slice(0, -1).toUpperCase() : trimmed.toUpperCase();
 };
 
-// Pages are rendered on first visit, served from the CDN, and re-rendered in the background at most every
-// 6 hours (ingestion runs daily). Admin enrichment edits revalidate the affected page immediately.
-export const revalidate = 21600;
+// Pages are rendered on first visit, served from the CDN, and re-rendered in the background at most once
+// a day (ingestion runs daily). Admin enrichment edits revalidate the affected page immediately.
+export const revalidate = 86400;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {

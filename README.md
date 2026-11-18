@@ -38,7 +38,7 @@ GitHub Repos → scripts/ingest_proposals.ts → Convex → Next.js UI
 
 - Ingestion lists files via GitHub’s Git Trees API (no 1,000-file cap), skips files whose sha is unchanged, parses YAML front matter, normalizes links/authors, and upserts into Convex.
 - Writes are protected: ingestion and the enrichment script send `INGEST_SECRET`; the admin UI writes as the signed-in admin.
-- Proposal pages are cached (ISR, revalidated every 6 hours); the proposal list for search is served from the cached `/api/proposals` route.
+- Proposal pages are cached (ISR, revalidated once a day); the proposal list for search is served from the cached `/api/proposals` route, also refreshed daily.
 - Enrichments are applied separately (script or admin UI) and never overwritten by ingestion.
 - View events are recorded for analytics and popular proposals are computed on a schedule from those logs.
 
